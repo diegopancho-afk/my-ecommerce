@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AlertCircle, RefreshCw, Home, ShoppingCart } from 'lucide-react'
 
@@ -15,7 +15,7 @@ const colors = {
   gold: '#ffd700',
 }
 
-export default function CheckoutErrorPage() {
+function CheckoutErrorContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const mensaje = searchParams.get('mensaje') || 'Ocurrió un error inesperado al procesar tu pedido'
@@ -120,5 +120,24 @@ export default function CheckoutErrorPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+function LoadingFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: colors.light }}>
+      <div className="text-center">
+        <div className="animate-spin w-12 h-12 mx-auto mb-4 rounded-full border-4 border-gray-300 border-t-red-600"></div>
+        <p className="text-gray-600">Cargando...</p>
+      </div>
+    </div>
+  )
+}
+
+export default function CheckoutErrorPage() {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <CheckoutErrorContent />
+    </Suspense>
   )
 }
