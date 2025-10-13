@@ -11,9 +11,10 @@ import { Check, CreditCard, Truck, MapPin, User, Phone, Mail } from 'lucide-reac
 const colors = {
   primary: '#c41e3a',
   secondary: '#8b0000',
-  dark: '#1a1a1a',
-  steel: '#6c757d',
-  light: '#f5f5f5',
+  light: '#f8f9fa',
+  lightRed: '#fdf2f2',
+  steel: '#6b7280',
+  dark: '#1f2937',
   white: '#ffffff',
   gold: '#ffd700',
 }
@@ -143,7 +144,7 @@ export default function CheckoutPage() {
         descuento: 0,
         subtotal: item.precio_unitario * item.cantidad,
         planta_origen_id: item.planta_origen_id || '1', // Planta por defecto
-        peso_total_kg: (item.peso_unitario_kg || 0) * item.cantidad,
+        peso_total_kg: 0, // Calcular peso si es necesario
       }))
 
       const { error: itemsError } = await supabase
