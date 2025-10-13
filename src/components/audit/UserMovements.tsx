@@ -98,14 +98,19 @@ export default function UserMovements() {
           .from('profiles')
           .select(`
             id,
-            auth_users:auth.users!inner(email, user_metadata)
+            telefono,
+            tipo_cliente,
+            razon_social
           `)
 
         // Transformar datos para facilitar el uso
         const usuariosFormateados = usuariosData?.map(u => ({
           id: u.id,
-          email: u.auth_users?.email || '',
-          user_metadata: u.auth_users?.user_metadata
+          email: u.telefono || '', // Usar teléfono como identificador temporal
+          user_metadata: {
+            tipo_cliente: u.tipo_cliente,
+            razon_social: u.razon_social
+          }
         })) || []
 
         setUsuarios(usuariosFormateados)
