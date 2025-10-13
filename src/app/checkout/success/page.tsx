@@ -9,9 +9,10 @@ import { CheckCircle, Download, Mail, Phone, Calendar, MapPin, Package } from 'l
 const colors = {
   primary: '#c41e3a',
   secondary: '#8b0000',
-  dark: '#1a1a1a',
-  steel: '#6c757d',
-  light: '#f5f5f5',
+  light: '#f8f9fa',
+  lightRed: '#fdf2f2',
+  steel: '#6b7280',
+  dark: '#1f2937',
   white: '#ffffff',
   gold: '#ffd700',
 }
