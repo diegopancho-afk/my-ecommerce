@@ -64,6 +64,7 @@ export default function CategoriaPage({ params }: { params: { slug: string } }) 
   const [productos, setProductos] = useState<Producto[]>([])
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState<any>(null)
+  const [message, setMessage] = useState<{ type: 'error' | 'success', text: string } | null>(null)
 
   useEffect(() => {
     const getUser = async () => {
@@ -129,7 +130,7 @@ export default function CategoriaPage({ params }: { params: { slug: string } }) 
       setProductos(productosData || [])
 
       // Registrar navegación a categoría
-      await registrarBusqueda(params.slug, 'categoria', `/categoria/${params.slug}`)
+      await registrarBusqueda(`categoria:${params.slug}`, productosData?.length || 0)
 
     } catch (error) {
       console.error('Error cargando datos:', error)
