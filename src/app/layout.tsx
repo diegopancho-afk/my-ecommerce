@@ -1,13 +1,5 @@
 import './globals.css'
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-
-const inter = Inter({ subsets: ['latin'] })
-
-export const metadata: Metadata = {
-  title: 'My E-commerce',
-  description: 'A modern e-commerce application built with Next.js, Supabase, and Tailwind CSS',
-}
+import { CartProvider } from '@/contexts/CartContext'
 
 export default function RootLayout({
   children,
@@ -16,7 +8,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body>
+        <CartProvider>
+          {children}
+        </CartProvider>
+      </body>
     </html>
   )
 }
