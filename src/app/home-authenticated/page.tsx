@@ -136,7 +136,7 @@ export default function HomeAuthenticated() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar productos de acero..."
                   className="w-full px-4 py-2 pr-12 rounded-md focus:outline-none focus:ring-2"
-                  style={{ focusRingColor: colors.gold }}
+                  style={{ outlineColor: colors.gold }}
                 />
                 <button
                   type="submit"
