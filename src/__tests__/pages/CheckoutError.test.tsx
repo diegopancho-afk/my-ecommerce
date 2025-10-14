@@ -3,22 +3,41 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import CheckoutErrorPage from '@/app/checkout/error/page'
 
-// Mock de useSearchParams
-const mockSearchParams = new URLSearchParams()
-const mockUseSearchParams = jest.fn(() => mockSearchParams)
-
+// Mock para next/navigation
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
     push: jest.fn(),
     replace: jest.fn(),
+    prefetch: jest.fn(),
+    back: jest.fn(),
   }),
-  useSearchParams: () => mockUseSearchParams(),
+  useSearchParams: () => ({
+    get: jest.fn((param) => {
+      if (param === 'message') return 'Test error message'
+      return null
+    }),
+  }),
+  usePathname: () => '/',
+}))
+
+// Mock para @supabase/supabase-js
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(() => ({
+    auth: {
+      getSession: jest.fn(() => Promise.resolve({ data: { session: null }, error: null })),
+    },
+    from: jest.fn(() => ({
+      select: jest.fn(() => ({
+        eq: jest.fn().mockReturnThis(),
+        single: jest.fn(() => Promise.resolve({ data: null, error: null })),
+      })),
+    })),
+  })),
 }))
 
 describe('CheckoutErrorPage', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockSearchParams.clear()
   })
 
   it('should render error page with default message', () => {

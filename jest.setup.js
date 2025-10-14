@@ -1,23 +1,19 @@
 import '@testing-library/jest-dom'
 
-// Mock Next.js router
+// Mock básico de Next.js router - Los tests individuales pueden sobrescribirlo
 jest.mock('next/navigation', () => ({
-  useRouter() {
-    return {
-      push: jest.fn(),
-      replace: jest.fn(),
-      prefetch: jest.fn(),
-      back: jest.fn(),
-      forward: jest.fn(),
-      refresh: jest.fn(),
-    }
-  },
-  useSearchParams() {
-    return new URLSearchParams()
-  },
-  usePathname() {
-    return '/'
-  },
+  useRouter: jest.fn(() => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn(),
+    back: jest.fn(),
+    forward: jest.fn(),
+    refresh: jest.fn(),
+  })),
+  useSearchParams: jest.fn(() => ({
+    get: jest.fn(),
+  })),
+  usePathname: jest.fn(() => '/'),
 }))
 
 // Mock Next.js Link component
@@ -27,75 +23,13 @@ jest.mock('next/link', () => {
   }
 })
 
-// Mock Supabase client
-jest.mock('@/lib/supabase', () => ({
-  supabase: {
-    auth: {
-      getSession: jest.fn(() => Promise.resolve({ data: { session: null } })),
-      getUser: jest.fn(() => Promise.resolve({ data: { user: null } })),
-      signOut: jest.fn(() => Promise.resolve({ error: null })),
-      signInWithPassword: jest.fn(() => Promise.resolve({ data: { user: null }, error: null })),
-      signInWithOtp: jest.fn(() => Promise.resolve({ data: {}, error: null })),
-      signInWithOAuth: jest.fn(() => Promise.resolve({ data: { url: 'http://test.com' }, error: null })),
-    },
-    from: jest.fn(() => ({
-      select: jest.fn(() => ({
-        eq: jest.fn(() => ({
-          order: jest.fn(() => ({
-            limit: jest.fn(() => Promise.resolve({ data: [], error: null })),
-            single: jest.fn(() => Promise.resolve({ data: null, error: null })),
-          })),
-          single: jest.fn(() => Promise.resolve({ data: null, error: null })),
-        })),
-        order: jest.fn(() => ({
-          limit: jest.fn(() => Promise.resolve({ data: [], error: null })),
-        })),
-        limit: jest.fn(() => Promise.resolve({ data: [], error: null })),
-        single: jest.fn(() => Promise.resolve({ data: null, error: null })),
-      })),
-      insert: jest.fn(() => ({
-        select: jest.fn(() => ({
-          single: jest.fn(() => Promise.resolve({ data: { id: 'test-id' }, error: null })),
-        })),
-        single: jest.fn(() => Promise.resolve({ data: { id: 'test-id' }, error: null })),
-      })),
-      update: jest.fn(() => ({
-        eq: jest.fn(() => Promise.resolve({ data: null, error: null })),
-      })),
-      delete: jest.fn(() => ({
-        eq: jest.fn(() => Promise.resolve({ data: null, error: null })),
-      })),
-    })),
+// Mock Next.js Image component
+jest.mock('next/image', () => ({
+  __esModule: true,
+  default: (props) => {
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    return <img {...props} />
   },
-  createClient: jest.fn(() => ({
-    auth: {
-      getSession: jest.fn(() => Promise.resolve({ data: { session: null } })),
-      getUser: jest.fn(() => Promise.resolve({ data: { user: null } })),
-      signOut: jest.fn(() => Promise.resolve({ error: null })),
-    },
-    from: jest.fn(() => ({
-      select: jest.fn(() => ({
-        eq: jest.fn(() => ({
-          order: jest.fn(() => ({
-            limit: jest.fn(() => Promise.resolve({ data: [], error: null })),
-          })),
-        })),
-      })),
-      insert: jest.fn(() => ({
-        select: jest.fn(() => ({
-          single: jest.fn(() => Promise.resolve({ data: { id: 'test-id' }, error: null })),
-        })),
-      })),
-    })),
-  })),
-}))
-
-// Mock audit helpers
-jest.mock('@/lib/audit-helpers', () => ({
-  registrarProductView: jest.fn(() => Promise.resolve()),
-  registrarBusqueda: jest.fn(() => Promise.resolve()),
-  registrarCrearPedido: jest.fn(() => Promise.resolve()),
-  registrarAuditLog: jest.fn(() => Promise.resolve()),
 }))
 
 // Global test utilities
@@ -119,3 +53,6 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: jest.fn(),
   })),
 })
+
+// Mock window.scrollTo
+global.scrollTo = jest.fn()

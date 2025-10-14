@@ -3,24 +3,45 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SignIn from '@/app/sign-in/page'
 
+// Mock para next/navigation
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn(),
+    back: jest.fn(),
+  }),
+  useSearchParams: () => ({
+    get: jest.fn(),
+  }),
+  usePathname: () => '/',
+}))
+
 // Mock de Supabase
 const mockSupabase = {
   auth: {
     signInWithPassword: jest.fn(),
     signInWithOtp: jest.fn(),
     signInWithOAuth: jest.fn(),
+    signOut: jest.fn(),
+    getSession: jest.fn(() => Promise.resolve({ data: { session: null }, error: null })),
   },
+  from: jest.fn(() => ({
+    select: jest.fn(() => ({
+      eq: jest.fn().mockReturnThis(),
+      single: jest.fn(() => Promise.resolve({ data: null, error: null })),
+    })),
+  })),
 }
 
-jest.mock('@/lib/supabase', () => ({
-  supabase: mockSupabase,
+// Mock para @supabase/supabase-js
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(() => mockSupabase),
 }))
 
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: jest.fn(),
-    replace: jest.fn(),
-  }),
+// Mock para @/lib/supabase
+jest.mock('@/lib/supabase', () => ({
+  supabase: mockSupabase,
 }))
 
 describe('SignIn Page', () => {

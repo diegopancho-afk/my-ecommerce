@@ -1,30 +1,35 @@
-import {themes as prismThemes} from 'prism-react-renderer';
-import type {Config} from '@docusaurus/types';
-import type * as Preset from '@docusaurus/preset-classic';
+// Temporary types until dependencies are installed
+type Config = any;
+type PresetOptions = any;
+type ThemeConfig = any;
+
+// Temporary prism themes until dependencies are installed
+const prismThemes = {
+  github: 'github',
+  dracula: 'dracula'
+};
 
 const config: Config = {
   title: 'ADELCA E-commerce',
   tagline: 'Plataforma de comercio electrónico para productos de acero',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/favicon.svg',
 
   // Set the production url of your site here
   url: 'https://adelca-ecommerce.vercel.app',
   // Set the /<baseUrl>/ pathname under which your site is served
   baseUrl: '/',
 
-  // GitHub pages deployment config.
-  organizationName: 'adelca', // Usually your GitHub org/user name.
-  projectName: 'ecommerce', // Usually your repo name.
+  // GitHub pages deployment config (optional)
+  // organizationName: 'adelca', // Usually your GitHub org/user name.
+  // projectName: 'ecommerce', // Usually your repo name.
 
-  onBrokenLinks: 'throw',
+  onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
 
-  // Even if you don't use internationalization, you can use this field to set
-  // useful metadata like html lang. For example, if your site is Chinese, you
-  // may want to replace "en" with "zh-Hans".
+  // Internationalization configuration
   i18n: {
     defaultLocale: 'es',
-    locales: ['es', 'en'],
+    locales: ['es'],
   },
 
   presets: [
@@ -50,18 +55,18 @@ const config: Config = {
         theme: {
           customCss: './src/css/custom.css',
         },
-      } satisfies Preset.Options,
+      } satisfies PresetOptions,
     ],
   ],
 
   themeConfig: {
     // Replace with your project's social card
-    image: 'img/adelca-social-card.jpg',
+    // image: 'img/adelca-social-card.jpg', // Commented out until image is added
     navbar: {
       title: 'ADELCA E-commerce',
       logo: {
         alt: 'ADELCA Logo',
-        src: 'img/adelca-logo.png',
+        src: 'img/favicon.svg', // Using favicon as placeholder
       },
       items: [
         {
@@ -77,10 +82,6 @@ const config: Config = {
           label: 'API',
         },
         {to: '/blog', label: 'Blog', position: 'left'},
-        {
-          type: 'localeDropdown',
-          position: 'right',
-        },
         {
           href: 'https://github.com/adelca/ecommerce',
           label: 'GitHub',
@@ -167,6 +168,8 @@ const config: Config = {
       darkTheme: prismThemes.dracula,
       additionalLanguages: ['bash', 'json', 'sql', 'typescript', 'javascript'],
     },
+    // Algolia search configuration (commented out until API keys are provided)
+    /*
     algolia: {
       // The application ID provided by Algolia
       appId: 'YOUR_APP_ID',
@@ -194,6 +197,7 @@ const config: Config = {
       // Optional: path for search page that enabled by default (`false` to disable it)
       searchPagePath: 'search',
     },
+    */
     colorMode: {
       defaultMode: 'light',
       disableSwitch: false,
@@ -207,7 +211,7 @@ const config: Config = {
       textColor: '#ffffff',
       isCloseable: false,
     },
-  } satisfies Preset.ThemeConfig,
+  } satisfies ThemeConfig,
 };
 
 export default config;

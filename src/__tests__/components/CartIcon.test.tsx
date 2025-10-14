@@ -4,6 +4,35 @@ import userEvent from '@testing-library/user-event'
 import CartIcon from '@/components/CartIcon'
 import { CartProvider, useCart } from '@/contexts/CartContext'
 
+// Mock para next/navigation
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn(),
+    back: jest.fn(),
+  }),
+  useSearchParams: () => ({
+    get: jest.fn(),
+  }),
+  usePathname: () => '/',
+}))
+
+// Mock para @supabase/supabase-js
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(() => ({
+    auth: {
+      getSession: jest.fn(() => Promise.resolve({ data: { session: null }, error: null })),
+    },
+    from: jest.fn(() => ({
+      select: jest.fn(() => ({
+        eq: jest.fn().mockReturnThis(),
+        single: jest.fn(() => Promise.resolve({ data: null, error: null })),
+      })),
+    })),
+  })),
+}))
+
 // Componente de prueba para agregar items al carrito
 const TestWrapper = ({ children }: { children: React.ReactNode }) => {
   return <CartProvider>{children}</CartProvider>

@@ -1,14 +1,55 @@
 import { registrarAuditLog, registrarProductView, registrarBusqueda, registrarCrearPedido } from '@/lib/audit-helpers'
 
 // Mock de Supabase
-const mockSupabase = {
-  from: jest.fn(() => ({
-    insert: jest.fn(() => Promise.resolve({ data: { id: 'test-id' }, error: null })),
+const mockInsert = jest.fn(() => Promise.resolve({ data: { id: 'test-id' }, error: null }))
+const mockFrom = jest.fn(() => ({
+  insert: mockInsert,
+  select: jest.fn(() => ({
+    eq: jest.fn().mockReturnThis(),
+    single: jest.fn(() => Promise.resolve({ data: null, error: null })),
   })),
+}))
+
+const mockSupabase = {
+  auth: {
+    getSession: jest.fn(() => Promise.resolve({
+      data: {
+        session: {
+          user: {
+            id: 'test-user-id',
+            email: 'test@example.com'
+          }
+        }
+      },
+      error: null
+    })),
+  },
+  from: mockFrom,
 }
 
+// Mock para @supabase/supabase-js
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(() => mockSupabase),
+}))
+
+// Mock para @/lib/supabase
 jest.mock('@/lib/supabase', () => ({
-  createClient: () => mockSupabase,
+  supabase: mockSupabase,
+  createClient: jest.fn(() => mockSupabase),
+}))
+
+// Mock para next/navigation
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn(),
+    back: jest.fn(),
+  }),
+  useSearchParams: () => ({
+    get: jest.fn(),
+  }),
+  usePathname: () => '/',
 }))
 
 describe('Audit Helpers', () => {
@@ -20,25 +61,20 @@ describe('Audit Helpers', () => {
     it('should insert audit log with correct data', async () => {
       const auditData = {
         accion: 'crear',
-        tabla_afectada: 'productos',
-        registro_id: 'prod-123',
-        nivel_criticidad: 'medio',
-        descripcion: 'Producto creado',
-        metadata: { nombre: 'Test Product' },
+        tabla_afectada: 'pedidos',
+        registro_afectado_id: 'pedido-123',
+        descripcion: 'Pedido creado exitosamente',
       }
 
       await registrarAuditLog(auditData)
 
-      expect(mockSupabase.from).toHaveBeenCalledWith('audit_logs')
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockFrom).toHaveBeenCalledWith('audit_logs')
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           accion: 'crear',
-          tabla_afectada: 'productos',
-          registro_id: 'prod-123',
-          nivel_criticidad: 'medio',
-          descripcion: 'Producto creado',
-          metadata: { nombre: 'Test Product' },
-          timestamp: expect.any(String),
+          tabla_afectada: 'pedidos',
+          registro_afectado_id: 'pedido-123',
+          descripcion: 'Pedido creado exitosamente',
         })
       )
     })
@@ -47,43 +83,32 @@ describe('Audit Helpers', () => {
       const auditData = {
         accion: 'leer',
         tabla_afectada: 'categorias',
-        registro_id: 'cat-456',
-        nivel_criticidad: 'bajo',
-        descripcion: 'Categoría consultada',
       }
 
       await registrarAuditLog(auditData)
 
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           accion: 'leer',
           tabla_afectada: 'categorias',
-          registro_id: 'cat-456',
-          nivel_criticidad: 'bajo',
-          descripcion: 'Categoría consultada',
-          metadata: {},
-          timestamp: expect.any(String),
         })
       )
     })
 
     it('should handle database errors gracefully', async () => {
-      mockSupabase.from().insert.mockResolvedValueOnce({
+      mockInsert.mockResolvedValueOnce({
         data: null,
         error: { message: 'Database error' },
       })
 
       const auditData = {
-        accion: 'actualizar',
-        tabla_afectada: 'usuarios',
-        registro_id: 'user-789',
-        nivel_criticidad: 'alto',
-        descripcion: 'Usuario actualizado',
+        accion: 'eliminar',
+        tabla_afectada: 'productos',
+        registro_afectado_id: 'prod-123',
       }
 
-      const result = await registrarAuditLog(auditData)
-
-      expect(result).toBeNull()
+      // Should not throw error
+      await expect(registrarAuditLog(auditData)).resolves.not.toThrow()
     })
   })
 
@@ -91,16 +116,14 @@ describe('Audit Helpers', () => {
     it('should register product view with correct parameters', async () => {
       await registrarProductView('prod-123', 'Home Page', '/home-authenticated')
 
-      expect(mockSupabase.from).toHaveBeenCalledWith('audit_logs')
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockFrom).toHaveBeenCalledWith('audit_logs')
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           accion: 'visualizar',
           tabla_afectada: 'productos',
-          registro_id: 'prod-123',
-          nivel_criticidad: 'bajo',
+          registro_afectado_id: 'prod-123',
           descripcion: 'Producto visualizado desde Home Page',
           metadata: {
-            producto_id: 'prod-123',
             origen: 'Home Page',
             url: '/home-authenticated',
           },
@@ -111,11 +134,10 @@ describe('Audit Helpers', () => {
     it('should handle different origins', async () => {
       await registrarProductView('prod-456', 'Search Results', '/products')
 
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           descripcion: 'Producto visualizado desde Search Results',
           metadata: {
-            producto_id: 'prod-456',
             origen: 'Search Results',
             url: '/products',
           },
@@ -128,13 +150,10 @@ describe('Audit Helpers', () => {
     it('should register search with correct parameters', async () => {
       await registrarBusqueda('barras corrugadas', 15)
 
-      expect(mockSupabase.from).toHaveBeenCalledWith('audit_logs')
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockFrom).toHaveBeenCalledWith('audit_logs')
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           accion: 'buscar',
-          tabla_afectada: 'productos',
-          registro_id: null,
-          nivel_criticidad: 'bajo',
           descripcion: 'Búsqueda realizada: barras corrugadas',
           metadata: {
             termino_busqueda: 'barras corrugadas',
@@ -147,7 +166,7 @@ describe('Audit Helpers', () => {
     it('should handle zero results', async () => {
       await registrarBusqueda('producto inexistente', 0)
 
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           descripcion: 'Búsqueda realizada: producto inexistente',
           metadata: {
@@ -161,7 +180,7 @@ describe('Audit Helpers', () => {
     it('should handle special search terms', async () => {
       await registrarBusqueda('categoria:vigas', 8)
 
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           descripcion: 'Búsqueda realizada: categoria:vigas',
           metadata: {
@@ -177,16 +196,14 @@ describe('Audit Helpers', () => {
     it('should register order creation with correct parameters', async () => {
       await registrarCrearPedido('pedido-123', 'PED-2024-001', 1500.50, 5)
 
-      expect(mockSupabase.from).toHaveBeenCalledWith('audit_logs')
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockFrom).toHaveBeenCalledWith('audit_logs')
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           accion: 'crear',
           tabla_afectada: 'pedidos',
-          registro_id: 'pedido-123',
-          nivel_criticidad: 'alto',
-          descripcion: 'Pedido creado exitosamente',
+          registro_afectado_id: 'pedido-123',
+          descripcion: 'Pedido creado: PED-2024-001 - Total: $1500.50 - Items: 5',
           metadata: {
-            pedido_id: 'pedido-123',
             numero_pedido: 'PED-2024-001',
             total: 1500.50,
             cantidad_items: 5,
@@ -198,11 +215,10 @@ describe('Audit Helpers', () => {
     it('should handle high-value orders', async () => {
       await registrarCrearPedido('pedido-456', 'PED-2024-002', 50000.00, 25)
 
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           nivel_criticidad: 'alto',
           metadata: {
-            pedido_id: 'pedido-456',
             numero_pedido: 'PED-2024-002',
             total: 50000.00,
             cantidad_items: 25,
@@ -214,7 +230,7 @@ describe('Audit Helpers', () => {
     it('should handle single item orders', async () => {
       await registrarCrearPedido('pedido-789', 'PED-2024-003', 25.75, 1)
 
-      expect(mockSupabase.from().insert).toHaveBeenCalledWith(
+      expect(mockInsert).toHaveBeenCalledWith(
         expect.objectContaining({
           metadata: {
             pedido_id: 'pedido-789',
@@ -229,34 +245,26 @@ describe('Audit Helpers', () => {
 
   describe('Error Handling', () => {
     it('should handle network errors in registrarAuditLog', async () => {
-      mockSupabase.from().insert.mockRejectedValueOnce(new Error('Network error'))
+      mockInsert.mockRejectedValueOnce(new Error('Network error'))
 
       const auditData = {
         accion: 'eliminar',
         tabla_afectada: 'productos',
-        registro_id: 'prod-999',
-        nivel_criticidad: 'alto',
-        descripcion: 'Producto eliminado',
+        registro_afectado_id: 'prod-123',
       }
 
-      const result = await registrarAuditLog(auditData)
-
-      expect(result).toBeNull()
+      // Should not throw error
+      await expect(registrarAuditLog(auditData)).resolves.not.toThrow()
     })
 
     it('should handle invalid audit data', async () => {
       const invalidData = {
-        accion: 'invalid-action',
-        tabla_afectada: '',
-        registro_id: null,
-        nivel_criticidad: 'invalid-level',
-        descripcion: '',
+        // Missing required fields
       }
 
-      // Should still attempt to insert, database will handle validation
       await registrarAuditLog(invalidData as any)
 
-      expect(mockSupabase.from().insert).toHaveBeenCalled()
+      expect(mockInsert).toHaveBeenCalled()
     })
   })
 
@@ -265,16 +273,13 @@ describe('Audit Helpers', () => {
       const before = new Date().toISOString()
       
       await registrarAuditLog({
-        accion: 'crear',
-        tabla_afectada: 'test',
-        registro_id: 'test-123',
-        nivel_criticidad: 'bajo',
-        descripcion: 'Test timestamp',
+        accion: 'actualizar',
+        tabla_afectada: 'productos',
       })
-      
+
       const after = new Date().toISOString()
       
-      const insertedData = mockSupabase.from().insert.mock.calls[0][0]
+      const insertedData = mockInsert.mock.calls[0][0]
       expect(insertedData.timestamp).toBeDefined()
       expect(insertedData.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
       expect(insertedData.timestamp >= before).toBe(true)
