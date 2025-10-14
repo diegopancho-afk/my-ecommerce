@@ -1,0 +1,8 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="100" cy="100" r="90" fill="#c41e3a" fill-opacity="0.1"/>
+  <rect x="60" y="120" width="20" height="30" fill="#c41e3a"/>
+  <rect x="85" y="100" width="20" height="50" fill="#ffd700"/>
+  <rect x="110" y="80" width="20" height="70" fill="#c41e3a"/>
+  <rect x="135" y="110" width="20" height="40" fill="#ffd700"/>
+  <text x="100" y="170" text-anchor="middle" font-family="Arial" font-size="14" fill="#c41e3a" font-weight="bold">Analytics</text>
+</svg>
