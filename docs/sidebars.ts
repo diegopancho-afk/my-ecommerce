@@ -1,4 +1,5 @@
-import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
+// Temporary type until dependencies are installed
+type SidebarsConfig = any;
 
 const sidebars: SidebarsConfig = {
   tutorialSidebar: [
