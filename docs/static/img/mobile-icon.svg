@@ -1,0 +1,7 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="100" cy="100" r="90" fill="#c41e3a" fill-opacity="0.1"/>
+  <rect x="80" y="50" width="40" height="80" rx="8" fill="#c41e3a"/>
+  <rect x="85" y="60" width="30" height="50" rx="4" fill="#ffffff"/>
+  <circle cx="100" cy="120" r="3" fill="#c41e3a"/>
+  <text x="100" y="170" text-anchor="middle" font-family="Arial" font-size="14" fill="#c41e3a" font-weight="bold">Móvil</text>
+</svg>

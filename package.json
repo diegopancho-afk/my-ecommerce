@@ -13,7 +13,11 @@
     "test:ci": "jest --ci --coverage --watchAll=false",
     "check-deploy": "node scripts/check-deploy.js",
     "db:types": "supabase gen types typescript --project-id $SUPABASE_PROJECT_REF > src/types/database.types.ts",
-    "db:types:local": "supabase gen types typescript --local > src/types/database.types.ts"
+    "db:types:local": "supabase gen types typescript --local > src/types/database.types.ts",
+    "docs:dev": "cd docs && npm start",
+    "docs:build": "cd docs && npm run build",
+    "docs:deploy": "cd docs && npm run deploy",
+    "docs:install": "cd docs && npm install"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",

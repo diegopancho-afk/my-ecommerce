@@ -1,0 +1,6 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="100" cy="100" r="90" fill="#c41e3a" fill-opacity="0.1"/>
+  <path d="M100 40l-30 20v40c0 30 30 40 30 40s30-10 30-40V60l-30-20z" fill="#c41e3a"/>
+  <path d="M85 100l10 10 20-20" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="100" y="170" text-anchor="middle" font-family="Arial" font-size="14" fill="#c41e3a" font-weight="bold">Seguridad</text>
+</svg>
