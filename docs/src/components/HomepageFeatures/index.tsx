@@ -1,6 +1,16 @@
-import clsx from 'clsx';
-import Heading from '@theme/Heading';
-import styles from './styles.module.css';
+// Temporary imports until dependencies are installed
+const clsx = (...args: any[]) => args.filter(Boolean).join(' ');
+
+const Heading = ({ children, as: Component = 'h2', ...props }: any) => {
+  const Tag = Component as keyof JSX.IntrinsicElements;
+  return <Tag {...props}>{children}</Tag>;
+};
+
+// Mock styles
+const styles = {
+  features: 'features',
+  featureSvg: 'feature-svg'
+};
 
 type FeatureItem = {
   title: string;
@@ -8,10 +18,53 @@ type FeatureItem = {
   description: JSX.Element;
 };
 
+// Mock SVG components
+const CartIcon = (props: any) => (
+  <svg width="200" height="200" viewBox="0 0 200 200" {...props}>
+    <rect x="50" y="50" width="100" height="100" fill="#c41e3a" rx="10"/>
+    <text x="100" y="110" textAnchor="middle" fill="white" fontSize="24">🛒</text>
+  </svg>
+);
+
+const SecurityIcon = (props: any) => (
+  <svg width="200" height="200" viewBox="0 0 200 200" {...props}>
+    <rect x="50" y="50" width="100" height="100" fill="#c41e3a" rx="10"/>
+    <text x="100" y="110" textAnchor="middle" fill="white" fontSize="24">🔐</text>
+  </svg>
+);
+
+const MobileIcon = (props: any) => (
+  <svg width="200" height="200" viewBox="0 0 200 200" {...props}>
+    <rect x="50" y="50" width="100" height="100" fill="#c41e3a" rx="10"/>
+    <text x="100" y="110" textAnchor="middle" fill="white" fontSize="24">📱</text>
+  </svg>
+);
+
+const SpeedIcon = (props: any) => (
+  <svg width="200" height="200" viewBox="0 0 200 200" {...props}>
+    <rect x="50" y="50" width="100" height="100" fill="#c41e3a" rx="10"/>
+    <text x="100" y="110" textAnchor="middle" fill="white" fontSize="24">⚡</text>
+  </svg>
+);
+
+const TestingIcon = (props: any) => (
+  <svg width="200" height="200" viewBox="0 0 200 200" {...props}>
+    <rect x="50" y="50" width="100" height="100" fill="#c41e3a" rx="10"/>
+    <text x="100" y="110" textAnchor="middle" fill="white" fontSize="24">🧪</text>
+  </svg>
+);
+
+const AnalyticsIcon = (props: any) => (
+  <svg width="200" height="200" viewBox="0 0 200 200" {...props}>
+    <rect x="50" y="50" width="100" height="100" fill="#c41e3a" rx="10"/>
+    <text x="100" y="110" textAnchor="middle" fill="white" fontSize="24">📊</text>
+  </svg>
+);
+
 const FeatureList: FeatureItem[] = [
   {
     title: '🛒 Carrito Inteligente',
-    Svg: require('@site/static/img/cart-icon.svg').default,
+    Svg: CartIcon,
     description: (
       <>
         Sistema de carrito avanzado con persistencia de datos, cálculo automático 
@@ -21,7 +74,7 @@ const FeatureList: FeatureItem[] = [
   },
   {
     title: '🔐 Seguridad Robusta',
-    Svg: require('@site/static/img/security-icon.svg').default,
+    Svg: SecurityIcon,
     description: (
       <>
         Autenticación segura con OAuth, Row Level Security y auditoría completa 
@@ -31,7 +84,7 @@ const FeatureList: FeatureItem[] = [
   },
   {
     title: '📱 Diseño Responsivo',
-    Svg: require('@site/static/img/mobile-icon.svg').default,
+    Svg: MobileIcon,
     description: (
       <>
         Interfaz adaptativa que funciona perfectamente en dispositivos móviles, 
@@ -41,7 +94,7 @@ const FeatureList: FeatureItem[] = [
   },
   {
     title: '⚡ Performance Optimizada',
-    Svg: require('@site/static/img/speed-icon.svg').default,
+    Svg: SpeedIcon,
     description: (
       <>
         Construido con Next.js 14, TypeScript y Supabase para máxima 
@@ -51,7 +104,7 @@ const FeatureList: FeatureItem[] = [
   },
   {
     title: '🧪 Testing Completo',
-    Svg: require('@site/static/img/testing-icon.svg').default,
+    Svg: TestingIcon,
     description: (
       <>
         Suite completa de tests con Jest y React Testing Library, 
@@ -61,7 +114,7 @@ const FeatureList: FeatureItem[] = [
   },
   {
     title: '📊 Analytics Integrado',
-    Svg: require('@site/static/img/analytics-icon.svg').default,
+    Svg: AnalyticsIcon,
     description: (
       <>
         Sistema de auditoría completo con tracking de todas las acciones 
